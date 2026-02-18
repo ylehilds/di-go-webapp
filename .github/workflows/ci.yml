@@ -1,0 +1,15 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  go-ci:
+    name: Go CI
+    uses: byu-oit/.github/.github/workflows/go-ci.yml@main
+    secrets: inherit

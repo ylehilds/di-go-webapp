@@ -1,0 +1,52 @@
+version: '3'
+
+tasks:
+  dev:
+    desc: Run the webserver and restart on file changes
+    dir: "{{.TASKFILE_DIR}}"
+    preconditions:
+      - sh: command -v go >/dev/null
+        msg: Go is required to run the server
+    cmds:
+      - envault -dotenv .env -- go run ./cmd/server
+    sources:
+      - cmd/**/*.go
+      - internal/**/*.go
+      - go.mod
+      - go.sum
+
+  tidy:
+    desc: Run go mod tidy for the template module
+    dir: "{{.TASKFILE_DIR}}"
+    preconditions:
+      - sh: command -v go >/dev/null
+        msg: Go is required to run go mod tidy
+    cmds:
+      - go mod tidy
+
+  test:
+    desc: Run go test ./... for the template module
+    dir: "{{.TASKFILE_DIR}}"
+    preconditions:
+      - sh: command -v go >/dev/null
+        msg: Go is required to run tests
+    cmds:
+      - go test ./...
+
+  lint:
+    desc: Run golangci-lint for the template module
+    dir: "{{.TASKFILE_DIR}}"
+    preconditions:
+      - sh: command -v golangci-lint >/dev/null
+        msg: golangci-lint is required to run lint
+    cmds:
+      - golangci-lint run ./...
+
+  vault:login:
+    desc: Login to Vault (OIDC) for envault usage
+    dir: "{{.TASKFILE_DIR}}"
+    preconditions:
+      - sh: command -v vault >/dev/null
+        msg: Vault CLI is required to login
+    cmds:
+      - VAULT_ADDR=https://vault.byu.edu vault login -method=oidc -path=byu-sso
